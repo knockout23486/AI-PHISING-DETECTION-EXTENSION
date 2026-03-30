@@ -27,7 +27,9 @@ Traditional security tools rely on static blacklists → they fail against new (
 * Click **Load Unpacked** → select the `/extension` folder
 * 📌 **Pin** the extension to your toolbar
 
+
 👉 **After installation:** Open any website → badge shows: `🟢 SAFE` | `🔴 RISK` | `...` (Scanning)
+**Note:** On your very first scan, please allow ~50s for the Render backend to "wake up." Every scan after that will be near-instant!
 
 **2. See It In Action**
 * Click the extension icon
