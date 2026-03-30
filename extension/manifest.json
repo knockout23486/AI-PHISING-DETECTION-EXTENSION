@@ -1,0 +1,27 @@
+{
+  "manifest_version": 3,
+  "name": "Binary Beasts: AI Shield",
+  "version": "2.1.0",
+  "description": "Active AI-driven threat detection.",
+  "permissions": ["activeTab", "scripting", "tabs", "notifications", "storage"],
+  "icons": {
+    "16": "icon.png",
+    "48": "icon.png",
+    "128": "icon.png"
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icon.png",
+      "48": "icon.png",
+      "128": "icon.png"
+    }
+  },
+  "host_permissions": [
+    "https://binary-beasts-imqc.onrender.com/*",
+    "<all_urls>"
+  ]
+}
