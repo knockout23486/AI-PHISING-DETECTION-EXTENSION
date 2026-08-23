@@ -1,9 +1,9 @@
 {
   "manifest_version": 3,
   "name": "Binary Beasts: AI Shield",
-  "version": "2.1.0",
+  "version": "2.1.1",
   "description": "Active AI-driven threat detection.",
-  "permissions": ["activeTab", "scripting", "tabs", "notifications", "storage"],
+  "permissions": ["tabs", "notifications", "storage"],
   "icons": {
     "16": "icon.png",
     "48": "icon.png",
