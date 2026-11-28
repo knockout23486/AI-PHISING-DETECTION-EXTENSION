@@ -1,159 +1,73 @@
-> 🚨 **Live Demo Ready** | ⚡ **Real-Time Detection** | 🧠 **AI-Powered**
+# Binary Beasts: AI Shield (Chrome Extension)
 
-# 🛡️ Binary Beasts: AI Shield v2.1.0
-**Detecting AI-powered phishing before it fools you.**
-
-A Manifest V3 Chrome Extension that uses a hybrid AI pipeline + threat intelligence to detect zero-day phishing, spoofed domains, and semantic deception in real time.
+A **Manifest V3** Chrome extension that analyzes active browser page URLs through a hosted backend service and displays cached phishing-risk verdicts (`SAFE` / `RISK`) directly in the browser toolbar.
 
 ---
 
-### ⚡ What Makes This Different?
-Traditional security tools rely on static blacklists → they fail against new (zero-day) attacks. Binary Beasts AI Shield goes beyond signatures:
+## Overview
 
-* **🧠 Understands Intent:** Detects semantic deception, urgency, and impersonation — not just URLs.
-* **⚡ Real-Time Protection:** Automatically scans every tab you open.
-* **💾 0ms Smart Caching:** Previously scanned sites load instantly.
-* **🚨 Live Threat Alerts:** Badge indicators + instant notifications.
-* **🔒 Privacy-First by Design:** No external tracking. Full local control.
+Binary Beasts: AI Shield brings automated phishing-risk checks into the Chrome toolbar. When you browse a webpage, the extension's background service worker queries its backend analysis API and updates the extension badge and popup so you can review a quick risk indicator for the active page.
 
----
+## Key Features
 
-### 🚀 How to Install & Test (For Judges)
+- **Manifest V3 Extension Architecture:** Uses a Chrome Manifest V3 background service worker and popup UI (`extension/`).
+- **Automated URL Risk Analysis:** Communicates with a hosted backend service (`backend/`) to evaluate active page URLs for phishing and spoofed-domain indicators.
+- **Local Result Caching:** Caches verdicts locally using normalized URLs to reduce repeated backend requests for the same page.
+- **Toolbar Badge Indicators:** Displays live status indicators (such as `SAFE` / `RISK`) on the extension icon and details in the popup.
 
-**1. Install the Extension**
-* Download or clone this repository
-* Open Chrome → `chrome://extensions/`
-* Enable **Developer Mode** (top right)
-* Click **Load Unpacked** → select the `/extension` folder
-* 📌 **Pin** the extension to your toolbar
+## Architecture
 
+- **`extension/` (Client):** Manifest V3 Chrome extension containing `manifest.json`, background service worker (`background.js`), popup interface (`popup.js` / HTML), and caching logic.
+- **`backend/` (API Service):** Node.js/Express backend (`server.js`) that receives URL analysis requests and coordinates AI/threat evaluation.
+- **`assets/`:** Extension icons and static visual assets.
 
-👉 **After installation:** Open any website → badge shows: `🟢 SAFE` | `🔴 RISK` | `...` (Scanning)
-**Note:** On your very first scan, please allow ~50s for the Render backend to "wake up." Every scan after that will be near-instant!
+## Project Structure
 
-**2. See It In Action**
-* Click the extension icon
-* Press “Scan Current URL”
-* View real-time results + recent scan history
+```text
+AI-PHISING-DETECTION-EXTENSION/
+├── extension/           # Manifest V3 Chrome extension source (load unpacked in Chrome)
+├── backend/             # Backend API server for URL analysis
+├── assets/              # Icons and static assets
+├── .gitignore
+└── README.md
+```
 
----
+## Installation & Testing (Load Unpacked in Chrome)
 
-### 🎯 Live Demo Tests (The "Aha!" Moments)
+1. **Clone the repository:**
+   ```bash
+   git clone https://github.com/knockout23486/AI-PHISING-DETECTION-EXTENSION.git
+   cd AI-PHISING-DETECTION-EXTENSION
+   ```
+2. Open Google Chrome and navigate to `chrome://extensions/`.
+3. Enable **Developer mode** using the toggle in the top-right corner.
+4. Click **Load unpacked** and select the `extension/` folder inside the cloned repository.
+5. Pin **Binary Beasts: AI Shield** to your Chrome toolbar and visit a webpage to test the badge and popup verdict.
 
-**🟢 Test 1: Legitimate Site**
-* **Visit:** `https://youtube.com`
-* **Expected:** * Badge → 🟢 SAFE
-  * Instant (or cached) response
-  * Added to recent activity
+### Running the Backend Locally (Optional)
 
-**🔴 Test 2: Suspicious Hosting Pattern**
-* **Visit:** `https://fitgirl-repacks.site/popular-repacks/`
-* **Expected:** * Badge → 🔴 RISK
-  * 🚨 Notification: Threat Detected
-  * AI flags suspicious structure + deceptive signals
+If you want to run the backend locally instead of pointing to a hosted endpoint:
+1. `cd backend`
+2. `npm install`
+3. Configure any required environment variables referenced in `backend/server.js` in a local `.env` file (never commit secrets).
+4. Start the server (`npm start` or `node server.js`) and update the backend API URL in `extension/background.js` for local testing.
 
-**🔴 Test 3: Institutional Spoofing**
-* **Visit:** `https://centralbank.bank.in/en`
-* **Expected:** * Badge → 🔴 RISK
-  * Detects brand impersonation pattern
-  * Flags lack of authentic institutional identity
+## Privacy, Data Transmission & Permissions
 
----
+### Actual Data Transmission Behavior
+- **Full Active URL Sent to Backend:** The current `extension/background.js` implementation transmits the **complete active page URL**—including **query parameters** (`?key=value`) and **URL fragments** (`#section`)—to the hosted backend for analysis.
+- **Local Cache Normalization vs. Network Transmission:** Although the extension normalizes URLs by removing query parameters and fragments when storing verdicts in **local cache**, this normalization applies to local storage only and does **not** strip query parameters or fragments before sending the request to the backend.
+- **Privacy Implication:** Because full URLs are transmitted externally, query parameters that contain **session identifiers, password-reset tokens, OAuth codes, search queries, or private links** may be sent to the backend service. **Do not use this prototype on sensitive authenticated dashboards, banking sites, or confidential internal portals** unless you audit and restrict URL transmission first.
 
-### ⚙️ How It Works
+### Manifest Permissions
+Before installing or deploying, review `extension/manifest.json` to verify all requested Chrome permissions (such as `tabs`, `activeTab`, `storage`, `notifications`, and `host_permissions` matching the backend/inspected origins) so you understand exactly what browser APIs the extension can access.
 
-> User opens a website
-> ↓
-> Extension intercepts URL
-> ↓
-> Checks local cache (instant if known)
-> ↓
-> If new → sends to backend API
-> ↓
-> AI analyzes: Domain patterns | Semantic deception | Brand impersonation
-> ↓
-> Returns safety score
-> ↓
-> Extension displays: `🟢 SAFE` | `🔴 RISK` | `⚠️ SKIP` | `❌ ERR`
+## Security Limitations & Ethical Usage
 
----
+- **Assistive Prototype Only:** Verdict badges (`SAFE` / `RISK`) are probabilistic signals and can produce false positives or false negatives. Do not treat them as a substitute for Chrome Safe Browsing or endpoint security tools.
+- **External Dependency:** Detection depends on backend uptime, network availability, and third-party AI/threat API quotas.
+- **Authorized Use:** Intended solely for educational cybersecurity testing and defensive browsing awareness on devices you own or are authorized to test.
 
-### 🧠 System Architecture
+## Contributing
 
-**🖥️ Frontend (Chrome Extension)**
-* Manifest V3 Service Worker
-* Real-time tab monitoring (`chrome.tabs.onUpdated`)
-* Badge-based risk visualization
-* Interactive popup dashboard
-* Local storage caching (0ms repeat scans)
-
-**☁️ Backend (Node.js + Express on Render)**
-* Endpoint: `/api/analyze-link`
-* Real-time URL processing
-* Rate limiting + request control
-* AI orchestration + fallback handling
-
-**🤖 AI Decision Pipeline (3-Tier Waterfall)**
-1. **Primary: Gemini 2.5 Flash** → Deep semantic reasoning
-2. **Fallback: DeepSeek** → Fast, reliable validation
-3. **Redundancy: Llama 3.1** → Ensures uptime under failures
-
-**🛡️ Threat Intelligence Layer**
-* **Google Web Risk API** → Detects known malicious URLs
-* ✅ Combined with AI → enables true zero-day phishing detection
-
----
-
-### ✨ Key Features
-* ⚡ Real-time URL scanning (auto + manual)
-* 🧠 AI-powered phishing detection (beyond blacklists)
-* 💾 Smart caching (instant repeat results)
-* 📊 Recent scan history in popup UI
-* 🧹 One-click memory wipe
-* 🚨 Live threat notifications
-* ⏱️ Graceful timeout handling (SKIP state)
-
----
-
-### 🔒 Privacy First
-Built with a Data Sovereignty model:
-* ❌ No browsing data stored externally
-* 🌐 Only active URL is analyzed
-* 💾 All data stored locally (Chrome storage)
-* 🧹 “Wipe Memory” = instant full reset
-
----
-
-### 🏆 Why This Wins
-* 🧠 Solves a real modern threat (AI-generated phishing)
-* 🛡️ Combines AI + verified threat intelligence
-* ⚡ Delivers instant, frictionless UX
-* 🔄 Built with multi-model resilience
-* ✅ Fully functional end-to-end deployed system
-
----
-
-### 📦 Tech Stack
-* **Frontend:** HTML, CSS, JavaScript, Chrome Extension API (Manifest V3)
-* **Backend:** Node.js, Express
-* **Processing:** Multer, Jimp (OCR preprocessing)
-* **AI Models:** Gemini 2.5 Flash, DeepSeek Chat, Llama 3.1
-* **APIs:** Google Web Risk API, OpenRouter
-* **Hosting:** Render
-
----
-
-### 🖼️ Visual Proof (The Shield in Action)
-
-**1. Real-Time Badge Scanning**
-![Safe Badge](assets/safe-badge.png)
-![Risk Badge](assets/risk-badge.png)
-
-**2. Dashboard UI**
-![Popup UI Dashboard](assets/popup-ui.png)
-
-**3. Threat Detection Alert**
-![Threat Alert Notification](assets/threat-alert.png)
-
----
-*👨‍💻 **Team Binary Beasts** — Engineering intelligent defenses for an AI-driven threat landscape.*
+Contributions to improve privacy (such as stripping query parameters and fragments before backend transmission), refine caching, or harden Manifest V3 permissions are welcome via issues and pull requests.
